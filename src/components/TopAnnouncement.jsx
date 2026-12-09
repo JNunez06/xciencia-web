@@ -1,13 +1,14 @@
-import React from 'react';
 
 export default function TopAnnouncement() {
   return (
-    <aside aria-label="Anuncio" className="top-announcement-bar">
-      <div className="container" style={{ textAlign: 'center' }}>
-        <p className="announcement-text">
-          <a href="#bookmail" className="announcement-link">
-            <span>Mantente al día</span> con los nuevos lanzamientos, noticias de autores y lecturas recomendadas—¡y obtén un <strong>20% de descuento</strong> en tu primera compra!
-          </a>
+    <aside aria-label="Anuncio" className="x-topbar">
+      <div className="container">
+        <p>
+          <span className="x-topbar__dot" aria-hidden="true" />
+          <strong>Acceso abierto:</strong>
+          <span className="x-topbar__long">lee y descarga publicaciones científicas completas, sin costo.</span>
+          <span className="x-topbar__short">publicaciones científicas sin costo.</span>
+          <a href="#/catalogo">Ver catálogo →</a>
         </p>
       </div>
     </aside>

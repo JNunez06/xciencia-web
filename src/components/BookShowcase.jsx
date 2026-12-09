@@ -1,266 +1,228 @@
-import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, ShoppingCart, Heart } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ChevronLeft, ChevronRight, ChevronDown, Search, RefreshCw, AlertCircle,
+} from 'lucide-react';
+import BookCard from './BookCard';
+import { XienciaMark } from './XienciaLogo';
+import { fetchBooks, fetchCategories } from '../services/api';
+import { COLLECTIONS } from '../data/collections';
 
-export default function BookShowcase({ onAddToCart }) {
-  const [activeTab, setActiveTab] = useState('NUEVOS LANZAMIENTOS');
-  const [scrollIndex, setScrollIndex] = useState(0);
+const PAGE_SIZE = 8;
 
-  const tabs = ['NUEVOS LANZAMIENTOS', 'MÁS VENDIDOS', 'PRÓXIMAMENTE'];
+const normalize = (s = '') =>
+  s.toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-  const booksData = {
-    'NUEVOS LANZAMIENTOS': [
-      {
-        id: 1,
-        title: 'The Land of Sweet Forever',
-        author: 'Harper Lee, Casey Cep',
-        image: '/images/book_1.jpg',
-        price: '$28.99',
-        tag: 'Nuevo'
-      },
-      {
-        id: 2,
-        title: 'Motherland',
-        author: 'Julia Ioffe',
-        image: '/images/book_2.jpg',
-        price: '$32.00',
-        tag: 'Tendencia'
-      },
-      {
-        id: 3,
-        title: 'Royal Witch',
-        author: 'Philippa Gregory',
-        image: '/images/book_3.jpg',
-        price: '$29.99',
-        tag: 'Más Vendido'
-      },
-      {
-        id: 4,
-        title: 'The 10:12',
-        author: 'Anna Maloney',
-        image: '/images/book_4.jpg',
-        price: '$27.50',
-        tag: 'Suspense'
-      },
-      {
-        id: 5,
-        title: 'The Best American Short Stories 2024',
-        author: 'Viet Thanh Nguyen, Heidi Pitlor',
-        image: '/images/book_5.jpg',
-        price: '$21.99',
-        tag: 'Antología'
-      },
-      {
-        id: 6,
-        title: 'Queen of Lombard Street',
-        author: 'Lisa Kleypas',
-        image: '/images/book_6.jpg',
-        price: '$26.00',
-        tag: 'Romance'
-      }
-    ],
-    'MÁS VENDIDOS': [
-      {
-        id: 3,
-        title: 'Royal Witch',
-        author: 'Philippa Gregory',
-        image: '/images/book_3.jpg',
-        price: '$29.99',
-        tag: 'N° 1 en Ventas'
-      },
-      {
-        id: 2,
-        title: 'Motherland',
-        author: 'Julia Ioffe',
-        image: '/images/book_2.jpg',
-        price: '$32.00',
-        tag: 'Recomendado'
-      },
-      {
-        id: 6,
-        title: 'Queen of Lombard Street',
-        author: 'Lisa Kleypas',
-        image: '/images/book_6.jpg',
-        price: '$26.00',
-        tag: 'Romance Top'
-      },
-      {
-        id: 1,
-        title: 'The Land of Sweet Forever',
-        author: 'Harper Lee, Casey Cep',
-        image: '/images/book_1.jpg',
-        price: '$28.99',
-        tag: 'Bestseller'
-      },
-      {
-        id: 4,
-        title: 'The 10:12',
-        author: 'Anna Maloney',
-        image: '/images/book_4.jpg',
-        price: '$27.50',
-        tag: 'Misterio N° 1'
-      },
-      {
-        id: 5,
-        title: 'The Best American Short Stories 2024',
-        author: 'Viet Thanh Nguyen, Heidi Pitlor',
-        image: '/images/book_5.jpg',
-        price: '$21.99',
-        tag: 'Literatura'
-      }
-    ],
-    'PRÓXIMAMENTE': [
-      {
-        id: 4,
-        title: 'The 10:12',
-        author: 'Anna Maloney',
-        image: '/images/book_4.jpg',
-        price: '$27.50',
-        tag: 'Preventa'
-      },
-      {
-        id: 1,
-        title: 'The Land of Sweet Forever',
-        author: 'Harper Lee, Casey Cep',
-        image: '/images/book_1.jpg',
-        price: '$28.99',
-        tag: 'Preventa'
-      },
-      {
-        id: 5,
-        title: 'The Best American Short Stories 2024',
-        author: 'Viet Thanh Nguyen, Heidi Pitlor',
-        image: '/images/book_5.jpg',
-        price: '$21.99',
-        tag: 'Preventa'
-      },
-      {
-        id: 2,
-        title: 'Motherland',
-        author: 'Julia Ioffe',
-        image: '/images/book_2.jpg',
-        price: '$32.00',
-        tag: 'Preventa'
-      },
-      {
-        id: 3,
-        title: 'Royal Witch',
-        author: 'Philippa Gregory',
-        image: '/images/book_3.jpg',
-        price: '$29.99',
-        tag: 'Preventa'
-      },
-      {
-        id: 6,
-        title: 'Queen of Lombard Street',
-        author: 'Lisa Kleypas',
-        image: '/images/book_6.jpg',
-        price: '$26.00',
-        tag: 'Preventa'
-      }
-    ]
+export default function BookShowcase({ onAddToCart, onSelectBook, refreshTrigger, collectionRequest }) {
+  const [books, setBooks] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [activeCategory, setActiveCategory] = useState('ALL');
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState('recent');
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const loadData = () => {
+    setLoading(true);
+    setError(null);
+    Promise.all([fetchBooks(), fetchCategories()])
+      .then(([booksData, categoriesData]) => {
+        setBooks(booksData || []);
+        setCategories(categoriesData || []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message || 'No se pudo conectar con el servidor.');
+        setLoading(false);
+      });
   };
 
-  const currentBooks = booksData[activeTab] || booksData['NUEVOS LANZAMIENTOS'];
+  useEffect(() => {
+    loadData();
+  }, [refreshTrigger]);
 
-  const handleNext = () => {
-    setScrollIndex((prev) => (prev + 1) % 2);
-  };
+  // "Ver colección" desde la sección de colecciones → filtra por la categoría que coincida.
+  // Se aplica durante el render (patrón de React para ajustar estado cuando cambia una prop).
+  const [handledRequest, setHandledRequest] = useState(null);
+  if (collectionRequest && collectionRequest !== handledRequest && !loading) {
+    const col = COLLECTIONS.find((c) => c.key === collectionRequest.key);
+    const match = col && categories.find((cat) => col.keywords.some((k) => normalize(cat.name).includes(k)));
+    setHandledRequest(collectionRequest);
+    setActiveCategory(match ? String(match.id) : 'ALL');
+    setQuery('');
+    setPage(1);
+  }
 
-  const handlePrev = () => {
-    setScrollIndex((prev) => (prev - 1 + 2) % 2);
+  const visibleBooks = useMemo(() => {
+    const q = normalize(query.trim());
+    const list = books.filter((book) => {
+      if (activeCategory !== 'ALL' && book.category?.id !== Number(activeCategory)) return false;
+      if (!q) return true;
+      const haystack = [
+        book.title,
+        book.keywords,
+        book.isbn,
+        book.doi,
+        ...(book.authors || []).map((a) => a.fullName),
+      ].map(normalize).join(' ');
+      return haystack.includes(q);
+    });
+
+    const sorted = [...list];
+    if (sort === 'title') sorted.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'es'));
+    else if (sort === 'rating') sorted.sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
+    else sorted.sort((a, b) => String(b.publicationDate || '').localeCompare(String(a.publicationDate || '')) || b.id - a.id);
+    return sorted;
+  }, [books, activeCategory, query, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(visibleBooks.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageBooks = visibleBooks.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  const goToPage = (p) => {
+    setPage(p);
+    document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <section id="books" className="book-showcase-section">
+    <>
+    <header className="x-page-hero x-page-hero--compact">
+      <div className="x-page-hero__bg" aria-hidden="true">
+        <XienciaMark size={340} className="x-page-hero__mark" />
+      </div>
+      <div className="container x-page-hero__content">
+        <nav className="x-breadcrumb" aria-label="Ruta de navegación">
+          <a href="#inicio">Inicio</a>
+          <ChevronRight size={14} aria-hidden="true" />
+          <span aria-current="page">Catálogo</span>
+        </nav>
+        <span className="x-eyebrow x-eyebrow--dark">Catálogo</span>
+        <h1 id="x-catalog-title" className="x-page-hero__title">Catálogo de publicaciones</h1>
+        <p className="x-page-hero__lead x-serif">
+          Obras de acceso abierto: consulta la ficha, las reseñas y descarga los archivos disponibles.
+        </p>
+      </div>
+    </header>
+
+    <section id="catalogo" className="x-section x-catalog" aria-labelledby="x-catalog-title">
       <div className="container">
-        {/* Category Tabs */}
-        <div className="showcase-tabs-container">
-          <div className="showcase-tabs" role="tablist">
-            {tabs.map((tab) => (
+        {/* Barra de búsqueda y orden */}
+        <div className="x-catalog__toolbar">
+          <label className="x-search" htmlFor="catalog-search">
+            <span className="sr-only">Buscar publicaciones</span>
+            <input
+              id="catalog-search"
+              type="search"
+              placeholder="Buscar por título, autor, palabra clave, ISBN o DOI…"
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+            />
+            <Search size={18} aria-hidden="true" />
+          </label>
+
+          <label className="x-select">
+            <span className="x-select__label">Ordenar por:</span>
+            <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}>
+              <option value="recent">Más recientes</option>
+              <option value="title">Título (A–Z)</option>
+              <option value="rating">Mejor valoradas</option>
+            </select>
+            <ChevronDown size={16} aria-hidden="true" />
+          </label>
+        </div>
+
+        {/* Filtros por categoría */}
+        <div className="x-chips" role="tablist" aria-label="Filtrar por categoría">
+          <button
+            role="tab"
+            aria-selected={activeCategory === 'ALL'}
+            className={`x-chip ${activeCategory === 'ALL' ? 'is-active' : ''}`}
+            onClick={() => { setActiveCategory('ALL'); setPage(1); }}
+          >
+            Todas <span className="x-chip__count">{books.length}</span>
+          </button>
+          {categories.map((cat) => {
+            const count = books.filter((b) => b.category?.id === cat.id).length;
+            return (
               <button
-                key={tab}
+                key={cat.id}
                 role="tab"
-                aria-selected={activeTab === tab}
-                className={`showcase-tab ${activeTab === tab ? 'active' : ''}`}
-                onClick={() => {
-                  setActiveTab(tab);
-                  setScrollIndex(0);
-                }}
+                aria-selected={activeCategory === String(cat.id)}
+                className={`x-chip ${activeCategory === String(cat.id) ? 'is-active' : ''}`}
+                onClick={() => { setActiveCategory(String(cat.id)); setPage(1); }}
               >
-                {tab}
+                {cat.name} <span className="x-chip__count">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {loading && (
+          <div className="x-state">
+            <div className="x-spinner" />
+            <p>Cargando catálogo…</p>
+          </div>
+        )}
+
+        {error && !loading && (
+          <div className="x-state x-state--error">
+            <AlertCircle size={30} />
+            <p className="x-state__title">No pudimos consultar el catálogo</p>
+            <p className="x-state__desc">{error}</p>
+            <button className="x-btn x-btn--outline" onClick={loadData}>
+              <RefreshCw size={16} /> Reintentar
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && (
+          pageBooks.length > 0 ? (
+            <div className="x-books-grid">
+              {pageBooks.map((book) => (
+                <BookCard key={book.id} book={book} onSelectBook={onSelectBook} onAddToCart={onAddToCart} />
+              ))}
+            </div>
+          ) : (
+            <div className="x-state">
+              <p className="x-state__title">Sin resultados</p>
+              <p className="x-state__desc">Prueba con otra búsqueda o cambia la categoría seleccionada.</p>
+            </div>
+          )
+        )}
+
+        {/* Paginación */}
+        {!loading && !error && totalPages > 1 && (
+          <nav className="x-pagination" aria-label="Paginación del catálogo">
+            <button
+              className="x-page-btn"
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              aria-label="Página anterior"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+              <button
+                key={p}
+                className={`x-page-btn ${p === currentPage ? 'is-active' : ''}`}
+                onClick={() => goToPage(p)}
+                aria-current={p === currentPage ? 'page' : undefined}
+              >
+                {p}
               </button>
             ))}
-          </div>
-        </div>
-
-        {/* Carousel Grid Area with Side Arrows */}
-        <div className="showcase-slider-wrapper">
-          <button
-            className="showcase-side-arrow arrow-prev"
-            onClick={handlePrev}
-            aria-label="Libros anteriores"
-          >
-            <ChevronLeft size={28} color="#9ca3af" />
-          </button>
-
-          <div className="books-grid">
-            {currentBooks.map((book) => (
-              <div key={book.id} className="book-card">
-                <div className="book-cover-wrapper">
-                  <img
-                    src={book.image}
-                    alt={book.title}
-                    className="book-cover-img"
-                    loading="lazy"
-                  />
-                  {/* Subtle 3D book spine overlay */}
-                  <div className="book-spine-effect" />
-                  
-                  {/* Hover Quick Action */}
-                  <div className="book-hover-actions">
-                    <button
-                      className="add-to-cart-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onAddToCart?.(book);
-                      }}
-                      title="Agregar al carrito"
-                    >
-                      <ShoppingCart size={15} />
-                      <span>Agregar</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="book-meta">
-                  <h3 className="book-title">
-                    <a href="#book-details">{book.title}</a>
-                  </h3>
-                  <p className="book-author">
-                    <span>por </span>
-                    <a href="#author" className="author-link">{book.author}</a>
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <button
-            className="showcase-side-arrow arrow-next"
-            onClick={handleNext}
-            aria-label="Libros siguientes"
-          >
-            <ChevronRight size={28} color="#9ca3af" />
-          </button>
-        </div>
-
-        {/* View All Button */}
-        <div className="view-all-wrapper">
-          <button className="view-all-btn">
-            Ver Todos
-          </button>
-        </div>
+            <button
+              className="x-page-btn"
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              aria-label="Página siguiente"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </nav>
+        )}
       </div>
     </section>
+    </>
   );
 }

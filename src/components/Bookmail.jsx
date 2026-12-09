@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
-import BookStackIllustration from './BookStackIllustration';
-import { CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, CheckCircle2, Mail } from 'lucide-react';
 
 export default function Bookmail() {
   const [email, setEmail] = useState('');
@@ -8,63 +7,46 @@ export default function Bookmail() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (email && email.includes('@')) {
-      setSubmitted(true);
-    }
+    if (email && email.includes('@')) setSubmitted(true);
   };
 
   return (
-    <section id="bookmail" className="bookmail-section">
+    <section id="boletin" className="x-section x-newsletter-wrap" aria-labelledby="x-newsletter-title">
       <div className="container">
-        <div className="bookmail-card">
-          <div className="bookmail-content-left">
-            <h2 className="bookmail-heading">Crea tu Bookmail</h2>
-
-            <p className="bookmail-subheading">
-              Mantente al día con lo que más te apasiona: nuevos lanzamientos, noticias de autores, recomendaciones de lectura y mucho más.
-            </p>
-
-            <p className="bookmail-offer">
-              ¡Además, obtén un <strong>20% de descuento</strong> en tu primera compra!
-            </p>
-
-            {submitted ? (
-              <div className="bookmail-success-msg">
-                <CheckCircle2 size={24} color="#059669" />
-                <span>¡Gracias por suscribirte! Revisa tu bandeja de entrada para obtener tu código del 20% de descuento.</span>
-              </div>
-            ) : (
-              <form className="bookmail-form" onSubmit={handleSubmit}>
-                <div className="bookmail-input-group">
-                  <input
-                    type="email"
-                    id="bookmail-email-input"
-                    className="bookmail-input"
-                    placeholder="Tu correo electrónico"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    aria-label="Tu correo electrónico"
-                  />
-                  <button type="submit" className="bookmail-submit-btn">
-                    SUSCRÍBETE AHORA
-                  </button>
-                </div>
-              </form>
-            )}
-
-            <p className="bookmail-disclaimer">
-              Al hacer clic en &ldquo;Suscríbete ahora&rdquo;, aceptas recibir correos de novedades y promociones de nuestra editorial. Puedes cancelar la suscripción en cualquier momento. Consulta nuestra{' '}
-              <a href="#privacy">Política de Privacidad</a> y{' '}
-              <a href="#terms">Términos de Servicio</a>. Este sitio está protegido por reCAPTCHA y aplican la{' '}
-              <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Política de Privacidad</a> y{' '}
-              <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer">Términos de Servicio</a> de Google.
-            </p>
+        <div className="x-newsletter">
+          <div className="x-newsletter__pattern" aria-hidden="true" />
+          <div className="x-newsletter__content">
+            <span className="x-eyebrow x-eyebrow--dark">Boletín XIENCIA</span>
+            <h2 id="x-newsletter-title">
+              Nuevas publicaciones, <span className="x-accent">directo a tu correo.</span>
+            </h2>
+            <p>Lanzamientos, convocatorias para autores y divulgación científica. Un correo al mes, sin spam.</p>
           </div>
 
-          <div className="bookmail-content-right">
-            <BookStackIllustration />
-          </div>
+          {submitted ? (
+            <div className="x-newsletter__success" role="status">
+              <CheckCircle2 size={22} />
+              <span>¡Listo! Te avisaremos de las próximas publicaciones.</span>
+            </div>
+          ) : (
+            <form className="x-newsletter__form" onSubmit={handleSubmit}>
+              <label className="x-newsletter__field">
+                <Mail size={18} aria-hidden="true" />
+                <span className="sr-only">Correo electrónico</span>
+                <input
+                  type="email"
+                  placeholder="tu@correo.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </label>
+              <button type="submit" className="x-btn x-btn--primary">
+                Suscribirme <ArrowRight size={16} />
+              </button>
+              <small>Puedes darte de baja cuando quieras. Consulta nuestra <a href="#privacidad">política de privacidad</a>.</small>
+            </form>
+          )}
         </div>
       </div>
     </section>

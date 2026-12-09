@@ -1,121 +1,115 @@
-import React, { useState } from 'react';
-import HarperLogo from './HarperLogo';
-import { Search, ShoppingBag, User, ChevronDown, Menu, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import XienciaLogo from './XienciaLogo';
+import { Search, BookMarked, Shield, Menu, X, LogIn, LogOut, ArrowRight } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
-export default function Navbar({ cartCount = 0 }) {
-  const [searchQuery, setSearchQuery] = useState('');
+const NAV_LINKS = [
+  { label: 'Inicio', href: '#inicio' },
+  { label: 'Catálogo', href: '#/catalogo' },
+  { label: 'Nosotros', href: '#/nosotros' },
+];
+
+export default function Navbar({ cartCount = 0, onOpenAdmin, onOpenLogin }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
+  const { user, isAdmin, isAuthenticated, logout } = useAuth();
 
-  const navLinks = [
-    { label: 'Libros', hasDropdown: true },
-    { label: 'Autores y Eventos', hasDropdown: true },
-    { label: 'Infantil y Juvenil', hasDropdown: true },
-    { label: 'Religión y Fe', hasDropdown: true },
-    { label: 'Romance', hasDropdown: true },
-    { label: 'Nosotros', hasDropdown: true },
-    { label: 'Blog', hasDropdown: false, href: '#blog' }
-  ];
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      alert(`Buscando: "${searchQuery}"`);
+  const focusCatalogSearch = () => {
+    setMobileMenuOpen(false);
+    const search = document.getElementById('catalog-search');
+    if (search) {
+      search.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      search.focus({ preventScroll: true });
+    } else {
+      window.location.hash = '#/catalogo'; // abre el catálogo y enfoca la búsqueda
+      setTimeout(() => document.getElementById('catalog-search')?.focus(), 300);
     }
   };
 
+  const closeMenu = () => setMobileMenuOpen(false);
+
   return (
-    <header className="main-header">
-      {/* Top Header Row: Logo, Search, User/Cart Actions */}
-      <div className="header-top container">
-        <div className="logo-wrapper">
-          <a href="/" aria-label="Página principal">
-            <HarperLogo size="medium" />
-          </a>
-        </div>
+    <header className={`x-header ${scrolled ? 'is-scrolled' : ''}`}>
+      <div className="container x-header__inner">
+        <a href="#inicio" className="x-header__brand" aria-label="XIENCIA, ir al inicio" onClick={closeMenu}>
+          <XienciaLogo size="small" />
+        </a>
 
-        {/* Search Bar */}
-        <form className="header-search-form" onSubmit={handleSearchSubmit}>
-          <div className="search-input-wrapper">
-            <input
-              type="text"
-              id="header-search-input"
-              className="search-input"
-              placeholder="Buscar libros, autores..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Buscar libros, autores, géneros"
-            />
-            <button type="submit" className="search-submit-btn" aria-label="Enviar búsqueda">
-              <Search size={18} color="#6b7280" />
-            </button>
-          </div>
-        </form>
-
-        {/* Right utility actions */}
-        <div className="header-actions">
-          {/* Shopping Cart with badge */}
-          <button className="icon-action-btn cart-btn" aria-label="Carrito de compras">
-            <ShoppingBag size={22} color="#1f2937" strokeWidth={1.75} />
-            <span className="cart-badge">{cartCount}</span>
-          </button>
-
-          {/* User Account */}
-          <button className="icon-action-btn user-btn" aria-label="Iniciar sesión">
-            <User size={22} color="#1f2937" strokeWidth={1.75} />
-          </button>
-
-          {/* Mobile hamburger button */}
-          <button
-            className="mobile-menu-toggle"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Alternar menú de navegación"
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Main Navigation Links Row */}
-      <nav className={`header-nav ${mobileMenuOpen ? 'mobile-open' : ''}`} aria-label="Navegación principal">
-        <div className="container">
-          <ul className="nav-list">
-            {navLinks.map((item, index) => (
-              <li
-                key={index}
-                className="nav-item"
-                onMouseEnter={() => item.hasDropdown && setActiveDropdown(item.label)}
-                onMouseLeave={() => setActiveDropdown(null)}
-              >
-                <a href={item.href || '#'} className="nav-link">
-                  <span>{item.label}</span>
-                  {item.hasDropdown && <ChevronDown size={14} className="dropdown-arrow" />}
+        <nav
+          id="x-main-nav"
+          className={`x-nav ${mobileMenuOpen ? 'is-open' : ''}`}
+          aria-label="Navegación principal"
+        >
+          <ul className="x-nav__list">
+            {NAV_LINKS.map((item) => (
+              <li key={item.label}>
+                <a href={item.href} className="x-nav__link" onClick={closeMenu}>
+                  {item.label}
                 </a>
-
-                {/* Dropdown Menu Mockup */}
-                {item.hasDropdown && activeDropdown === item.label && (
-                  <div className="nav-dropdown-menu">
-                    <div className="dropdown-column">
-                      <span className="dropdown-heading">Destacados</span>
-                      <a href="#books">Nuevos Lanzamientos</a>
-                      <a href="#books">Más Vendidos</a>
-                      <a href="#books">Próximamente</a>
-                      <a href="#books">Premiados</a>
-                    </div>
-                    <div className="dropdown-column">
-                      <span className="dropdown-heading">Géneros</span>
-                      <a href="#browse">Ficción y Literatura</a>
-                      <a href="#browse">Misterio y Suspense</a>
-                      <a href="#browse">Biografía y Memorias</a>
-                      <a href="#browse">Cocina y Recetas</a>
-                    </div>
-                  </div>
-                )}
               </li>
             ))}
           </ul>
+
+          {/* Acciones de cuenta dentro del menú móvil */}
+          <div className="x-nav__mobile-actions">
+            {isAuthenticated && isAdmin ? (
+              <>
+                <button className="x-btn x-btn--dark x-btn--block" onClick={() => { closeMenu(); onOpenAdmin?.(); }}>
+                  <Shield size={16} /> Panel de gestión
+                </button>
+                <button className="x-btn x-btn--outline x-btn--block" onClick={() => { closeMenu(); logout(); }}>
+                  <LogOut size={16} /> Cerrar sesión
+                </button>
+              </>
+            ) : (
+              <button className="x-btn x-btn--outline x-btn--block" onClick={() => { closeMenu(); onOpenLogin?.(); }}>
+                <LogIn size={16} /> Ingresar
+              </button>
+            )}
+          </div>
+        </nav>
+
+        <div className="x-header__actions">
+          {isAuthenticated && isAdmin ? (
+            <div className="x-header__auth">
+              <span className="x-user-pill" title={`Sesión activa: ${user?.fullName || user?.username}`}>
+                <span className="x-user-pill__avatar">{(user?.username || 'AD').slice(0, 2).toUpperCase()}</span>
+                <span className="x-user-pill__name">{user?.username}</span>
+              </span>
+              <button className="x-btn x-btn--dark x-btn--sm" onClick={onOpenAdmin} title="Abrir panel de gestión">
+                <Shield size={15} /> Gestión
+              </button>
+              <button className="x-icon-btn" onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión">
+                <LogOut size={17} />
+              </button>
+            </div>
+          ) : (
+            <button className="x-link-btn x-header__login" onClick={onOpenLogin} title="Acceso de administración">
+              <BookMarked size={18} strokeWidth={2} />
+              Ingresar
+            </button>
+          )}
+
+          
+
+          <button
+            className="x-icon-btn x-header__toggle"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="x-main-nav"
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
-      </nav>
+      </div>
     </header>
   );
 }

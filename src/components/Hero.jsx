@@ -1,123 +1,86 @@
-import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, BookOpen, Lightbulb, Rocket } from 'lucide-react';
+
+const PILLARS = [
+  { icon: BookOpen, label: 'Conocimiento' },
+  { icon: Lightbulb, label: 'Investigación' },
+  { icon: Rocket, label: 'Multidisciplina' },
+];
+
+/* Red de nodos tipo "molécula" para el fondo */
+const NODES = [
+  [612, 92], [680, 150], [742, 110], [710, 228], [640, 262], [790, 206], [830, 300],
+  [760, 340], [690, 380], [600, 350], [870, 160], [905, 250],
+];
+const EDGES = [
+  [0, 1], [1, 2], [1, 3], [3, 4], [3, 5], [5, 6], [6, 7], [7, 8], [8, 9], [4, 9], [2, 10], [10, 11], [5, 11], [6, 11],
+];
 
 export default function Hero() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-
-  const slides = [
-    {
-      id: 'narnia',
-      bgImage: '/images/hero_narnia.jpg',
-      supertitle: '',
-      title: 'NARNIA',
-      subtitle: "EL SOBRINO DEL MAGO",
-      tagline: '¡Lee los libros detrás de la gran película!',
-      extra: 'Próximamente en Febrero de 2027',
-      ctaText: 'VER COLECCIÓN',
-      ctaLink: '#books',
-      theme: 'fantasy'
-    },
-    {
-      id: 'fantasy',
-      bgImage: '/images/hero_narnia.jpg',
-      supertitle: 'HISTORIAS ÉPICAS TE ESPERAN',
-      title: 'FANTASÍA CLÁSICA',
-      subtitle: 'DESCUBRE REINOS INMERSIVOS',
-      tagline: 'Desde crónicas atemporales hasta grandes mitologías modernas',
-      extra: 'Colección especial de editorial',
-      ctaText: 'EXPLORAR EL REINO',
-      ctaLink: '#books',
-      theme: 'voyager'
-    },
-    {
-      id: 'pooh',
-      bgImage: '/images/hero_narnia.jpg',
-      supertitle: 'CELEBRACIÓN DEL CENTENARIO',
-      title: 'WINNIE-THE-POOH',
-      subtitle: '100 AÑOS EN EL BOSQUE DE LOS CIEN ACRES',
-      tagline: 'Ediciones conmemorativas ilustradas para regalo',
-      extra: 'Disponibles ahora en tapa dura y estuches',
-      ctaText: 'VER LOS CLÁSICOS',
-      ctaLink: '#books',
-      theme: 'pooh'
-    }
-  ];
-
-  const totalDots = 6;
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-  };
-
-  const active = slides[currentSlide % slides.length];
-
   return (
-    <section className="hero-banner-section" aria-label="Presentación destacada">
-      <div className="hero-banner-viewport">
-        {/* Background Image with Ambient Glow Overlays */}
-        <div
-          className="hero-bg-layer"
-          style={{ backgroundImage: `url(${active.bgImage})` }}
-        >
-          <div className="hero-gradient-overlay" />
+    <section id="inicio" className="x-hero" aria-labelledby="x-hero-title">
+      {/* Capa de fondo cósmico */}
+      <div className="x-hero__bg" aria-hidden="true">
+        <div className="x-hero__stars" />
+        <div className="x-hero__planet" />
+        <svg className="x-hero__geo" viewBox="0 0 1000 480" preserveAspectRatio="xMaxYMid slice">
+          <defs>
+            <linearGradient id="hero-x-a" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#3B1FA8" stopOpacity="0.15" />
+              <stop offset="0.6" stopColor="#6A3DF5" stopOpacity="0.85" />
+              <stop offset="1" stopColor="#9B7BFF" stopOpacity="0.95" />
+            </linearGradient>
+            <linearGradient id="hero-x-b" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#B9A3FF" stopOpacity="0.9" />
+              <stop offset="1" stopColor="#6A3DF5" stopOpacity="0.1" />
+            </linearGradient>
+            <filter id="hero-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="14" />
+            </filter>
+          </defs>
+          {/* Resplandor */}
+          <polygon points="560,-40 690,-40 1060,520 930,520" fill="#6A3DF5" opacity="0.35" filter="url(#hero-glow)" />
+          {/* Gran X geométrica */}
+          <polygon points="560,-40 690,-40 1060,520 930,520" fill="url(#hero-x-a)" />
+          <polygon points="930,-40 1060,-40 690,520 560,520" fill="url(#hero-x-b)" opacity="0.75" />
+          {/* Red molecular */}
+          <g className="x-hero__network">
+            {EDGES.map(([a, b], i) => (
+              <line key={i} x1={NODES[a][0]} y1={NODES[a][1]} x2={NODES[b][0]} y2={NODES[b][1]} />
+            ))}
+            {NODES.map(([x, y], i) => (
+              <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 5 : 3.2} />
+            ))}
+          </g>
+        </svg>
+        <div className="x-hero__fade" />
+      </div>
+
+      <div className="container x-hero__content">
+        <span className="x-eyebrow x-eyebrow--dark">Editorial científica · Acceso abierto</span>
+        <h1 id="x-hero-title" className="x-hero__title">
+          Descubre la <span className="x-accent">X.</span>
+        </h1>
+        <p className="x-hero__lead">
+          Conocimiento que impulsa el futuro. Publicaciones científicas para un mundo en constante evolución.
+        </p>
+
+        <div className="x-hero__ctas">
+          <a href="#/catalogo" className="x-btn x-btn--primary x-btn--lg">
+            Explorar catálogo <ArrowRight size={18} />
+          </a>
+          <a href="#/nosotros" className="x-btn x-btn--ghost-dark x-btn--lg">
+            Conocer más
+          </a>
         </div>
 
-        {/* Left Arrow Button */}
-        <button
-          className="hero-nav-arrow arrow-left"
-          onClick={prevSlide}
-          aria-label="Diapositiva anterior"
-        >
-          <ChevronLeft size={24} color="#333" />
-        </button>
-
-        {/* Right Arrow Button */}
-        <button
-          className="hero-nav-arrow arrow-right"
-          onClick={nextSlide}
-          aria-label="Diapositiva siguiente"
-        >
-          <ChevronRight size={24} color="#333" />
-        </button>
-
-        {/* Center Content */}
-        <div className="hero-content container">
-          {active.supertitle && (
-            <span className="hero-supertitle">{active.supertitle}</span>
-          )}
-
-          <h1 className="hero-title">{active.title}</h1>
-
-          <h2 className="hero-subtitle">{active.subtitle}</h2>
-
-          <p className="hero-tagline">{active.tagline}</p>
-
-          {active.extra && <p className="hero-extra-note">{active.extra}</p>}
-
-          <div className="hero-cta-wrapper">
-            <a href={active.ctaLink} className="hero-cta-button">
-              {active.ctaText}
-            </a>
-          </div>
-        </div>
-
-        {/* Carousel Pagination Indicator Dots */}
-        <div className="hero-pagination-dots" role="tablist" aria-label="Paginación de carrusel">
-          {Array.from({ length: totalDots }).map((_, idx) => (
-            <button
-              key={idx}
-              className={`pagination-dot ${idx === currentSlide % totalDots ? 'active' : ''}`}
-              onClick={() => setCurrentSlide(idx % slides.length)}
-              aria-label={`Ir a la diapositiva ${idx + 1}`}
-              aria-selected={idx === currentSlide % totalDots}
-              role="tab"
-            />
+        <ul className="x-hero__pillars" aria-label="Nuestros ejes">
+          {PILLARS.map(({ icon: Icon, label }) => (
+            <li key={label}>
+              <Icon size={18} strokeWidth={1.75} />
+              <span>{label}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
